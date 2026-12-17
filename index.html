@@ -7,7 +7,7 @@
 <title>South East Seneca Cook-Off | Eat · Sip · Vote</title>
 <meta name="description" content="Track your tastings, share the word on the street, and vote for the best dishes at the South East Seneca Cook-Off.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Josefin+Sans:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Josefin+Sans:wght@600;700&family=DM+Sans:wght@400;500;700&family=Source+Sans+3:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
@@ -157,7 +157,10 @@
   .toast.show { transform:translateX(-50%) translateY(0); }
   .demo { background:var(--pepper); color:var(--cream); text-align:center; font-size:12px; font-weight:700; padding:6px; }
   /* Map */
-  #map { height:62vh; min-height:360px; border-radius:14px; border:1.5px solid var(--line); background:var(--board); }
+  #map { height:70vh; min-height:420px; border-radius:14px; border:1.5px solid var(--line); background:var(--board); }
+  #map svg text, #map svg tspan { font-family:'Myriad Pro','Source Sans 3',sans-serif !important; }
+  .mbadge { width:18px; height:18px; border-radius:50%; background:var(--gold); color:var(--board); border:2px solid var(--cream); display:grid; place-items:center; font-size:10px; font-weight:700; box-shadow:1px 2px 0 rgba(0,0,0,.3); }
+  .mbadge.fav { background:var(--pepper); color:var(--cream); }
   .legend { display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--muted); margin-top:10px; }
   .legend i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:5px; vertical-align:-1px; border:2px solid var(--cream); }
   .pin { width:34px; height:34px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:grid; place-items:center; border:2px solid var(--cream); box-shadow:2px 3px 0 rgba(0,0,0,.35); }
@@ -199,9 +202,9 @@
   <section id="map-tab">
     <div class="card">
       <h2 class="chunky">The Trail</h2>
-      <p class="sub">No set order. Start anywhere and wander. Tap a pin to see what's cooking, check it off, or get directions.</p>
+      <p class="sub">No set order. Start anywhere and wander. Tap a business name to see what's cooking, check it off, or get directions. Pinch to zoom.</p>
       <div id="map"></div>
-      <div class="legend"><span><i style="background:#3A4757"></i>Still to try</span><span><i style="background:var(--gold)"></i>Tasted</span><span><i style="background:var(--pepper)"></i>Fave</span></div>
+      <div class="legend"><span><i style="background:transparent;border:2px dashed var(--gold)"></i>Still to try</span><span><i style="background:var(--gold)"></i>Tasted</span><span><i style="background:var(--pepper)"></i>Fave</span></div>
       </div>
     <div class="card">
       <h3>🧭 Where To Next?</h3>
@@ -385,11 +388,35 @@ function renderNear(ll) {
 }
 
 /* ---------- Map ---------- */
-let MAP = null, markers = {}, meMarker = null;
+// Illustrated map (MAP2027FRONT.svg, 612 x 1008). Each spot is the box around that business's name on the map: [left, top, right, bottom].
+// Moved a name in Illustrator? Update its box here.
+const MAP_FILE = "MAP2027FRONT.svg", MAP_W = 612, MAP_H = 1008;
+const MAP_SPOTS = {
+  "burdett-exchange": [237, 801, 413, 852],
+  "damiani": [194, 572, 337, 589],
+  "either-oar": [20, 265, 172, 296],
+  "fl-distilling": [198, 590, 345, 607],
+  "grist-iron": [207, 542, 329, 559],
+  "hazlitt": [161, 340, 310, 357],
+  "idol-ridge": [242, 44, 500, 61],
+  "jr-dill": [183, 512, 285, 529],
+  "leidenfrost": [8, 365, 154, 382],
+  "lucky-hare": [175, 255, 309, 272],
+  "red-newt": [202, 407, 318, 424],
+  "rias": [83, 172, 161, 189],
+  "sawmill-creek": [176, 376, 394, 393],
+  "scale-house": [178, 288, 320, 305],
+  "silver-thread": [25, 130, 202, 147],
+  "solera": [57, 647, 177, 664],
+  "two-goats": [46, 519, 177, 536],
+  "wagner": [29, 48, 207, 78]
+};
+let MAP = null, markers = {}, badges = {};
 const dirLink = e => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(e.addr ? `${e.biz}, ${e.addr}` : `${e.lat},${e.lng}`);
-function pinIcon(e) {
-  const c = CARD.favs.includes(e.id) ? "var(--pepper)" : CARD.tasted[e.id] ? "var(--gold)" : "#3A4757";
-  return L.divIcon({ className:"", html:`<div class="pin" style="background:${c}"><span>${CARD.favs.includes(e.id) ? "♥" : CARD.tasted[e.id] ? "✓" : mono(e)}</span></div>`, iconSize:[34,34], iconAnchor:[17,34], popupAnchor:[0,-32] });
+const toLL = (x, y) => [MAP_H - y, x];
+function spotStyle(e) {
+  const fav = CARD.favs.includes(e.id), done = !!CARD.tasted[e.id], c = fav ? "#C2362B" : "#C4914A";
+  return { color:c, fillColor:c, weight:done || fav ? 2 : 1.5, opacity:done || fav ? 1 : .85, dashArray:done || fav ? null : "4 3", fillOpacity:fav ? .35 : done ? .3 : .08 };
 }
 function popHtml(e) {
   const fav = CARD.favs.includes(e.id), done = CARD.tasted[e.id];
@@ -398,18 +425,32 @@ function popHtml(e) {
     <button class="pill fav ${fav ? "on" : ""}" data-act="fav" data-id="${e.id}">${fav ? "❤️" : "♡"}</button>
     <a class="pill" href="${dirLink(e)}" target="_blank" rel="noopener">🚗 Go</a></div></div>`;
 }
-function initMap() {
-  if (typeof L === "undefined") { $("#map").innerHTML = '<div class="empty">Map couldn\'t load. Check your connection.</div>'; return; }
+async function initMap() {
   if (MAP) { setTimeout(() => MAP.invalidateSize(), 50); return; }
-  const pts = CONFIG.ENTRIES.filter(e => e.lat && e.lng);
-  MAP = L.map("map", { scrollWheelZoom:false });
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom:19, attribution:'&copy; OpenStreetMap &copy; CARTO' }).addTo(MAP);
-  pts.forEach(e => { markers[e.id] = L.marker([e.lat, e.lng], { icon:pinIcon(e) }).addTo(MAP).bindPopup(() => popHtml(e)); });
-  if (pts.length) MAP.fitBounds(L.latLngBounds(pts.map(e => [e.lat, e.lng])), { padding:[30,30] }); else MAP.setView([42.56,-76.86], 11);
+  if (typeof L === "undefined") { $("#map").innerHTML = '<div class="empty">Map couldn\'t load. Check your connection.</div>'; return; }
+  const el = $("#map"), bounds = [[0, 0], [MAP_H, MAP_W]];
+  MAP = L.map(el, { crs:L.CRS.Simple, zoomSnap:.25, zoomDelta:.5, maxZoom:3, attributionControl:false, scrollWheelZoom:false, maxBoundsViscosity:.8 });
+  const fit = Math.log2((el.clientWidth || 340) / MAP_W);
+  MAP.setMinZoom(fit - .75); MAP.setMaxBounds(L.latLngBounds(bounds).pad(.6)); MAP.setView(toLL(MAP_W / 2, 340), fit);
+  try {
+    const txt = await fetch(MAP_FILE).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+    const svg = document.importNode(new DOMParser().parseFromString(txt, "image/svg+xml").documentElement, true);
+    svg.setAttribute("viewBox", `0 0 ${MAP_W} ${MAP_H}`);
+    L.svgOverlay(svg, bounds, { interactive:false }).addTo(MAP);
+  } catch (e) { toast("Map art couldn't load. Tap the boxes or use the list below."); }
+  CONFIG.ENTRIES.forEach(e => { const b = MAP_SPOTS[e.id]; if (!b) return;
+    markers[e.id] = L.rectangle([toLL(b[0], b[3]), toLL(b[2], b[1])], spotStyle(e)).addTo(MAP).bindPopup(() => popHtml(e), { maxWidth:250, autoPanPadding:[12,12] }); });
+  renderPins();
 }
 function renderPins() {
   if (!MAP) return;
-  CONFIG.ENTRIES.forEach(e => { const m = markers[e.id]; if (!m) return; m.setIcon(pinIcon(e)); if (m.isPopupOpen()) m.setPopupContent(popHtml(e)); });
+  CONFIG.ENTRIES.forEach(e => {
+    const m = markers[e.id], b = MAP_SPOTS[e.id]; if (!m) return;
+    m.setStyle(spotStyle(e)); if (m.isPopupOpen()) m.setPopupContent(popHtml(e));
+    const fav = CARD.favs.includes(e.id), done = CARD.tasted[e.id];
+    if (badges[e.id]) { MAP.removeLayer(badges[e.id]); delete badges[e.id]; }
+    if (fav || done) badges[e.id] = L.marker(toLL(b[2], b[1]), { interactive:false, keyboard:false, icon:L.divIcon({ className:"", html:`<div class="mbadge ${fav ? "fav" : ""}">${fav ? "♥" : "✓"}</div>`, iconSize:[18,18], iconAnchor:[9,9] }) }).addTo(MAP);
+  });
 }
 
 function openNote(id, stopEl) {
@@ -593,12 +634,11 @@ document.addEventListener("click", async ev => {
     navigator.geolocation.getCurrentPosition(p => {
       const ll = [p.coords.latitude, p.coords.longitude];
       renderNear(ll);
-      if (MAP) { if (meMarker) meMarker.setLatLng(ll); else meMarker = L.circleMarker(ll, { radius:9, color:"#F3E9D8", weight:3, fillColor:"#4A90E2", fillOpacity:1 }).addTo(MAP).bindPopup("You are here"); }
       t.disabled = false; t.textContent = "📍 Refresh";
     }, () => { renderNear(null); toast("Couldn't get your location, here's everything left."); t.disabled = false; t.textContent = "📍 Find My Next Stop"; }, { enableHighAccuracy:true, timeout:10000 });
     return;
   }
-  if (t.dataset.show) { const m = markers[t.dataset.show]; if (MAP && m) { MAP.setView(m.getLatLng(), 14); m.openPopup(); window.scrollTo({ top: $("#map").getBoundingClientRect().top + scrollY - 80, behavior:"smooth" }); } return; }
+  if (t.dataset.show) { const m = markers[t.dataset.show]; if (MAP && m) { MAP.setView(m.getBounds().getCenter(), 1); m.openPopup(); window.scrollTo({ top: $("#map").getBoundingClientRect().top + scrollY - 80, behavior:"smooth" }); } return; }
 
   // My Card
   if (t.dataset.filter) { filter = t.dataset.filter; document.querySelectorAll("#filters .chip").forEach(c => c.classList.toggle("on", c === t)); return renderStops(); }
