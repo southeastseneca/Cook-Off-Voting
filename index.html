@@ -430,7 +430,7 @@ async function initMap() {
   if (typeof L === "undefined") { $("#map").innerHTML = '<div class="empty">Map couldn\'t load. Check your connection.</div>'; return; }
   const el = $("#map"), bounds = [[0, 0], [MAP_H, MAP_W]];
   MAP = L.map(el, { crs:L.CRS.Simple, zoomSnap:.25, zoomDelta:.5, maxZoom:3, attributionControl:false, scrollWheelZoom:false, maxBoundsViscosity:.8 });
-  const fit = Math.log2((el.clientWidth || 340) / MAP_W);
+  const fit = Math.floor(Math.log2((el.clientWidth || 340) / MAP_W) * 4) / 4;
   MAP.setMinZoom(fit - .75); MAP.setMaxBounds(L.latLngBounds(bounds).pad(.6)); MAP.setView(toLL(MAP_W / 2, 340), fit);
   try {
     const txt = await fetch(MAP_FILE).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
