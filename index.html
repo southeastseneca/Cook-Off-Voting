@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151C26">
 <title>South East Seneca Cook-Off | Eat · Sip · Vote</title>
-<meta name="description" content="Track your tastings, talk your smack, and vote for the best dishes at the South East Seneca Cook-Off.">
+<meta name="description" content="Track your tastings, share the word on the street, and vote for the best dishes at the South East Seneca Cook-Off.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Josefin+Sans:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -240,14 +240,14 @@
   <!-- HYPE -->
   <section id="hype">
     <div class="card">
-      <h2 class="chunky">Talk Your Smack</h2>
-      <p class="sub">Who's taking home the title? Rep your team, call your shot, keep it friendly.</p>
+      <h2 class="chunky">Word on the Street</h2>
+      <p class="sub">Where'd you eat, what blew you away, what can't you stop thinking about? Tell everybody.</p>
       <div class="row">
-        <div><label class="f" for="pName">Your name</label><input type="text" id="pName" maxlength="30" placeholder="Chili Chris"></div>
-        <div><label class="f" for="pRep">Repping</label><select id="pRep"></select></div>
+        <div><label class="f" for="pName">Your name</label><input type="text" id="pName" maxlength="30" placeholder="Hungry Hannah"></div>
+        <div><label class="f" for="pRep">Shouting Out</label><select id="pRep"></select></div>
       </div>
-      <label class="f" for="pMsg">Your hot take</label>
-      <textarea id="pMsg" maxlength="220" placeholder="Nobody's touching our chowder this year…"></textarea>
+      <label class="f" for="pMsg">What's the word?</label>
+      <textarea id="pMsg" maxlength="220" placeholder="That bread pudding though…"></textarea>
       <div class="count"><span id="pCount">0</span>/220</div>
       <div class="chips" id="prompts"></div>
       <button class="btn" id="postBtn">Post to the Wall</button>
@@ -288,24 +288,24 @@ const CONFIG = {
     { id: "burdett-exchange",  biz: "The Burdett Exchange", dish: "Korean-style pulled beef bao bun sandwich", note: "Hosting Overlook Coffee, Johnny's Kitchen & Vagabond Wines", addr: "Main Street, Burdett, NY 14818", lat: 42.41867, lng: -76.84973 },
     { id: "damiani",           biz: "Damiani Wine Cellars", dish: "Tex-Mex Chowder", addr: "4704 State Route 414, Burdett, NY 14818", lat: 42.46148, lng: -76.86405 },
     { id: "either-oar",        biz: "Either Oar Wine, Whiskey & Cheese Bar", dish: "Last Call Smoked Cheddar Chowder", addr: "6075 State Route 414, Hector, NY 14841", lat: 42.52829, lng: -76.87600 },
-    { id: "fl-distilling",     biz: "Finger Lakes Distilling", dish: "", addr: "4676 State Route 414, Hector, NY 14841", lat: 42.46018, lng: -76.86356 },
+    { id: "fl-distilling",     biz: "Finger Lakes Distilling", dish: "Apple Cake", addr: "4676 State Route 414, Hector, NY 14841", lat: 42.46018, lng: -76.86356 },
     { id: "grist-iron",        biz: "Grist Iron Brewing", dish: "Filipino Chicken Adobo with Lumpia & Coconut Rice", addr: "4880 State Route 414, Burdett, NY 14818", lat: 42.47093, lng: -76.86560 },
     { id: "hazlitt",           biz: "Hazlitt 1852 Vineyards", dish: "Spicy Creole Chili with Jalapeño Cheddar Cornbread Croutons", addr: "5712 State Route 414, Hector, NY 14841", lat: 42.51064, lng: -76.87578 },
     { id: "idol-ridge",        biz: "Idol Ridge Winery", dish: "Golden Elixir Soup", addr: "9059 State Route 414, Lodi, NY 14860", lat: 42.58203, lng: -76.85588 },
     { id: "jr-dill",           biz: "J.R. Dill Winery", dish: "Taco Chowder", addr: "4922 State Route 414, Burdett, NY 14818", lat: 42.47229, lng: -76.86641 },
     { id: "leidenfrost",       biz: "Leidenfrost Vineyards", dish: "Sea Salt Caramel & Pecan Bread Pudding", addr: "5677 State Route 414, Hector, NY 14841", lat: 42.50807, lng: -76.87763 },
-    { id: "lucky-hare",        biz: "Lucky Hare Brewing", dish: "", addr: "6085 Beckhorn Road, Hector, NY 14841", lat: 42.52844, lng: -76.87464 },
+    { id: "lucky-hare",        biz: "Lucky Hare Brewing", dish: "Shepherd's Pie", addr: "6085 Beckhorn Road, Hector, NY 14841", lat: 42.52844, lng: -76.87464 },
     { id: "red-newt",          biz: "Red Newt Cellars", dish: "Red Newt Meatballs & Mashed Potatoes", addr: "3675 Tichenor Road, Hector, NY 14841", lat: 42.50156, lng: -76.86679 },
-    { id: "rias",              biz: "Ria's Wines", dish: "Zuppa Toscana", addr: "9782 State Route 414, Hector, NY 14841", lat: 42.55092, lng: -76.86965 },
+    { id: "rias",              biz: "Ria's Wines", dish: "Olive Garden's Zuppa Toscana", addr: "9782 State Route 414, Hector, NY 14841", lat: 42.55092, lng: -76.86965 },
     { id: "sawmill-creek",     biz: "Sawmill Creek Estate", dish: "Taco Soup", note: "Formerly Hector Wine Company", addr: "5610 State Route 414, Hector, NY 14841", lat: 42.50475, lng: -76.87510 },
-    { id: "scale-house",       biz: "Scale House Brewery", dish: "", addr: "5930 State Route 414, Hector, NY 14841", lat: 42.52057, lng: -76.87287 },
+    { id: "scale-house",       biz: "Scale House Brewery", dish: "Pasta Fagioli", addr: "5930 State Route 414, Hector, NY 14841", lat: 42.52057, lng: -76.87287 },
     { id: "silver-thread",     biz: "Silver Thread Winegarden", dish: "Dano's Hungarian Goulash", addr: "9564 State Route 414, Lodi, NY 14860", lat: 42.56153, lng: -76.86415 },
     { id: "solera",            biz: "Solera Tap House", dish: "", addr: "4393 State Route 414, Burdett, NY 14818", lat: 42.44582, lng: -76.86421 },
     { id: "two-goats",         biz: "Two Goats Brewing", dish: "Pot Pie", addr: "5027 State Route 414, Burdett, NY 14818", lat: 42.47670, lng: -76.86972 },
     { id: "wagner",            biz: "Wagner Vineyards", dish: "Smoked Pork Chili with Beans", addr: "9322 State Route 414, Lodi, NY 14860", lat: 42.57198, lng: -76.85953 }
   ],
 
-  PROMPTS: ["Bring your stretchy pants 🍽️", "Already clearing the trophy shelf", "See you at the pot 👀", "Taste buds are ready"]
+  PROMPTS: ["Don't skip this one 👀", "Going back for seconds", "Worth the drive", "Bring your stretchy pants 🍽️", "New fave unlocked"]
 };
 /* ===================================================================== */
 
@@ -458,10 +458,10 @@ function demoApi() {
   const now = Date.now(), E = CONFIG.ENTRIES;
   const s = { votingOpen:true, hypeOpen:true, hasVoted:false, myFires:[], voters:87, contacts:[], tally:{},
     posts: [
-      { id:"p1", t:now - 4*60e3,   name:"Dana",   rep:entryLabel(E[0]), msg:"Three years of tweaking this recipe. This is the year. 🏆", fires:12 },
-      { id:"p2", t:now - 22*60e3,  name:"Mike R", rep:entryLabel(E[1]), msg:"Cute chili. We braised ours in Riesling. Just saying.", fires:9 },
-      { id:"p3", t:now - 60*60e3,  name:"Hungry Local", rep:"Just here to eat", msg:"Hit 7 stops yesterday. Zero regrets. Some regrets.", fires:21 },
-      { id:"p4", t:now - 3*3600e3, name:"Jess",   rep:entryLabel(E[2]), msg:"Bacon. Maple. Mac. Do I need to say more?", fires:6 }
+      { id:"p1", t:now - 4*60e3,   name:"Dana",   rep:entryLabel(E[0]), msg:"Came for the bao, stayed for the coffee. Don't skip this one 👀", fires:12 },
+      { id:"p2", t:now - 22*60e3,  name:"Mike R", rep:entryLabel(E[1]), msg:"That chowder had a little kick. Going back for seconds.", fires:9 },
+      { id:"p3", t:now - 60*60e3,  name:"Hungry Local", rep:"The whole Cook-Off", msg:"Hit 7 stops yesterday. Zero regrets. Some regrets.", fires:21 },
+      { id:"p4", t:now - 3*3600e3, name:"Jess",   rep:entryLabel(E[2]), msg:"Hit 5 stops before lunch and this chowder is unreal.", fires:6 }
     ] };
   CONFIG.AWARDS.forEach(a => { s.tally[a.id] = {}; E.forEach(e => s.tally[a.id][e.id] = Math.floor(Math.random()*30) + 3); });
   const snap = () => JSON.parse(JSON.stringify({ ok:true, ...s, contacts:undefined, tally: s.hasVoted ? s.tally : null }));
@@ -508,13 +508,13 @@ function renderFeed() {
       <div class="body"><div class="who">${esc(p.name)} <span class="meta">· ${ago(p.t)}</span></div>
       ${p.rep ? `<span class="rep">${esc(p.rep)}</span>` : ""}<p class="msg">${esc(p.msg)}</p></div>
       <button class="fire ${on ? "on" : ""}" data-fire="${esc(p.id)}" aria-label="Fire">🔥 ${p.fires}</button></div>`;
-  }).join("") : `<div class="empty">No smack yet. Be the first. 👀</div>`;
+  }).join("") : `<div class="empty">Nobody's posted yet. Be the first. 👀</div>`;
   $("#postBtn").disabled = !S.hypeOpen;
 }
 
 function renderMeter() {
   const score = {};
-  (S.posts || []).forEach(p => { if (p.rep && p.rep !== "Just here to eat") score[p.rep] = (score[p.rep] || 0) + 1 + p.fires; });
+  (S.posts || []).forEach(p => { if (p.rep && p.rep !== "The whole Cook-Off") score[p.rep] = (score[p.rep] || 0) + 1 + p.fires; });
   const list = Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 5), max = list.length ? list[0][1] : 1;
   $("#meter").innerHTML = list.length ? list.map(([n, v]) =>
     `<div class="meter-row"><div class="nm">${esc(n.split(":")[0])}</div><div class="trk"><div class="fl" style="width:${Math.max(6, v / max * 100)}%"></div></div><div class="n">${v}</div></div>`
@@ -533,7 +533,7 @@ function renderVote(force) {
   const closed = !S.votingOpen;
   if (CARD.favs[0] && !picks["best-dish"] && CONFIG.AWARDS.some(a => a.id === "best-dish")) picks["best-dish"] = CARD.favs[0];
   const tag = id => { const f = CARD.favs.indexOf(id), r = CARD.rating[id]; return [f > -1 ? `❤️ your #${f + 1} fave` : "", r ? "★".repeat(r) : ""].filter(Boolean).join(" · "); };
-  el.innerHTML = (closed ? `<div class="notice">🗳️ The ballot opens during the Cook-Off. Until then, fill out <b>My Card</b> as you go and talk some smack on the Hype Wall.</div>` : "") +
+  el.innerHTML = (closed ? `<div class="notice">🗳️ The ballot opens during the Cook-Off. Until then, fill out <b>My Card</b> as you go and share the word on the street on the Hype Wall.</div>` : "") +
     (CARD.favs.length ? "" : `<div class="notice">💡 Tip: heart your favorites on <b>My Card</b> as you go and they'll show up here.</div>`) +
     CONFIG.AWARDS.map(a => `<div class="card"><h3>${a.emoji} ${esc(a.name)}</h3><p class="sub" style="margin-top:-8px">${esc(a.blurb || "")}</p>
       ${CONFIG.ENTRIES.map(e => { const t = tag(e.id); return `<button class="entry ${picks[a.id] === e.id ? "sel" : ""}" data-award="${a.id}" data-entry="${e.id}" ${closed ? "disabled" : ""}>
@@ -652,7 +652,7 @@ document.addEventListener("click", async ev => {
 (function init() {
   $("#dates").textContent = CONFIG.DATES;
   $("#demoBar").hidden = !DEMO;
-  $("#pRep").innerHTML = CONFIG.ENTRIES.map(e => `<option>${esc(entryLabel(e))}</option>`).join("") + `<option>Just here to eat</option>`;
+  $("#pRep").innerHTML = CONFIG.ENTRIES.map(e => `<option>${esc(entryLabel(e))}</option>`).join("") + `<option>The whole Cook-Off</option>`;
   $("#prompts").innerHTML = CONFIG.PROMPTS.map(p => `<button class="chip" type="button">${esc(p)}</button>`).join("");
   $("#pName").value = store.get("sesba_cookoff_name", "");
   renderCard();
