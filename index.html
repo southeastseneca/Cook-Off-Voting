@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151C26">
+<link rel="icon" type="image/png" href="cookoff-icon.png">
+<link rel="apple-touch-icon" href="cookoff-icon.png">
 <title>South East Seneca Cook-Off | Eat · Sip · Vote</title>
 <meta name="description" content="Track your tastings, share the word on the street, and vote for the best dishes at the South East Seneca Cook-Off.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,6 +36,8 @@
   .chunky { font-family:'Bowlby One',Impact,sans-serif; text-transform:uppercase; color:var(--cream); text-shadow:3px 3px 0 var(--gold); letter-spacing:.01em; }
 
   header { text-align:center; padding:30px 18px 26px; position:relative; }
+  .pot { display:block; width:clamp(140px,42vw,200px); height:auto; margin:0 auto 6px; filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35)); }
+  .locked .pot { width:150px; margin-bottom:4px; }
   .kicker { color:var(--gold2); font-size:clamp(15px,4.6vw,22px); }
   header h1 { font-size:clamp(50px,15vw,86px); line-height:.95; margin:6px 0 10px; text-shadow:4px 5px 0 var(--gold); }
   .dates { font-size:clamp(17px,5vw,24px); text-shadow:2px 2px 0 var(--pepper); }
@@ -57,7 +61,7 @@
   .sub { color:var(--muted); font-size:14px; margin:0 0 14px; line-height:1.45; }
 
   label.f { display:block; font-family:'Josefin Sans'; font-weight:700; text-transform:uppercase; letter-spacing:.08em; font-size:12px; color:var(--gold2); margin:12px 0 6px; }
-  input[type=text], select, textarea { width:100%; font:inherit; font-size:16px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:var(--board); color:var(--cream); }
+  input[type=text], input[type=email], select, textarea { width:100%; font:inherit; font-size:16px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:var(--board); color:var(--cream); }
   input::placeholder, textarea::placeholder { color:#6E7B88; }
   textarea { resize:none; min-height:84px; }
   input:focus, select:focus, textarea:focus { outline:none; border-color:var(--gold); }
@@ -181,6 +185,7 @@
 <div id="demoBar" class="demo" hidden>PREVIEW MODE · sample data only · add your Apps Script URL to go live</div>
 
 <header>
+  <img class="pot" src="cookoff-pot.png" alt="Pot full of Cook-Off ingredients">
   <div class="kicker wide">South East Seneca</div>
   <h1 class="chunky">Cook-Off</h1>
   <div class="dates chunky" id="dates">January 22 &amp; 23, 2027</div>
@@ -514,7 +519,7 @@ function demoApi() {
       if (b.action === "fire" && !s.myFires.includes(b.postId)) { s.myFires.push(b.postId); const p = s.posts.find(p => p.id === b.postId); if (p) p.fires++; }
       if (b.action === "vote") {
         const c = String(b.contact).trim().toLowerCase();
-        if (s.contacts.includes(c)) return { ok:false, error:"That contact already voted. One ballot per person!" };
+        if (s.contacts.includes(c)) return { ok:false, error:"That email already voted. One ballot per person!" };
         s.contacts.push(c); Object.entries(b.picks).forEach(([a, e]) => s.tally[a][e]++); s.voters++; s.hasVoted = true;
       }
       return snap();
@@ -568,7 +573,7 @@ function renderVote(force) {
   if (k === voteKey && !force) return; voteKey = k;
   const el = $("#voteBody");
   if (S.hasVoted) {
-    el.innerHTML = `<div class="card locked"><div class="big">✅</div><h2 class="chunky">You're Locked In</h2><p class="sub">Thanks for voting! Standings update live.</p><button class="btn" data-goto="standings">See the Results</button></div>`;
+    el.innerHTML = `<div class="card locked"><img class="pot" src="cookoff-pot.png" alt=""><h2 class="chunky">You're Locked In</h2><p class="sub">Thanks for voting! Standings update live.</p><button class="btn" data-goto="standings">See the Results</button></div>`;
     return;
   }
   const closed = !S.votingOpen;
@@ -581,11 +586,11 @@ function renderVote(force) {
         <span class="num">${mono(e)}</span><span><div class="dish">${esc(e.biz)}</div><div class="dname ${e.dish ? "" : "tbd"}">${esc(dishOf(e))}</div>${t ? `<div class="tag">${t}</div>` : ""}</span><span class="chk"></span></button>`; }).join("")}
     </div>`).join("") +
     `<div class="card"><h3>🔐 Lock In Your Ballot</h3><p class="sub" style="margin-top:-8px">One ballot per person. We just use this to keep it fair.</p>
-      <label class="f" for="vContact">Phone number or email</label>
-      <input type="text" id="vContact" inputmode="email" autocomplete="email" placeholder="(607) 555-0123 or you@email.com" value="${esc(contactDraft)}" ${closed ? "disabled" : ""}>
+      <label class="f" for="vContact">Email</label>
+      <input type="email" id="vContact" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@email.com" value="${esc(contactDraft)}" ${closed ? "disabled" : ""}>
       <label class="optin"><input type="checkbox" id="vOpt" ${optDraft ? "checked" : ""} ${closed ? "disabled" : ""}> Keep me posted on South East Seneca events and deals</label>
       <button class="btn" id="voteBtn" ${closed ? "disabled" : ""}>Cast My Votes</button>
-      <p class="fine">Your contact info is never shown publicly.</p></div>`;
+      <p class="fine">Your email is never shown publicly.</p></div>`;
 }
 
 function renderStandings() {
@@ -673,10 +678,9 @@ document.addEventListener("click", async ev => {
   }
 
   if (t.id === "voteBtn") {
-    const contact = contactDraft.trim(), digits = contact.replace(/\D/g, "");
+    const contact = contactDraft.trim().toLowerCase();
     if (!Object.keys(picks).length) return toast("Pick at least one dish!");
-    const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact), okPhone = digits.length === 10 || (digits.length === 11 && digits[0] === "1");
-    if (!okEmail && !okPhone) return toast("Enter a 10-digit phone number or an email.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return toast("Enter a valid email to vote.");
     const missing = CONFIG.AWARDS.filter(a => !picks[a.id]).map(a => a.name);
     if (missing.length && !confirm(`You skipped: ${missing.join(", ")}. Submit anyway?`)) return;
     t.disabled = true; t.textContent = "Counting…";
